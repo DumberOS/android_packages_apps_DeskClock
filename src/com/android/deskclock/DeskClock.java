@@ -40,6 +40,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.ActionBar;
@@ -146,6 +147,23 @@ public class DeskClock extends BaseActivity
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.desk_clock);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                final DataModel dataModel = DataModel.getDataModel();
+                if (!dataModel.getExpiredTimers().isEmpty()) {
+                    dataModel.resetOrDeleteExpiredTimers(R.string.label_hardware_button);
+                    return;
+                }
+                setEnabled(false);
+                try {
+                    getOnBackPressedDispatcher().onBackPressed();
+                } finally {
+                    setEnabled(true);
+                }
+            }
+        });
         mSnackbarAnchor = findViewById(R.id.content);
 
         checkPermissions();

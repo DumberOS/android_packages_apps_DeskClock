@@ -29,6 +29,7 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 
 import com.android.deskclock.BaseActivity;
@@ -73,6 +74,13 @@ public class ExpiredTimersActivity extends BaseActivity {
         }
 
         setContentView(R.layout.expired_timers_activity);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                stopExpiredTimers();
+            }
+        });
 
         mExpiredTimersView = findViewById(R.id.expired_timers_list);
         mExpiredTimersScrollView = findViewById(R.id.expired_timers_scroll);
@@ -120,17 +128,22 @@ public class ExpiredTimersActivity extends BaseActivity {
         DataModel.getDataModel().removeTimerListener(mTimerChangeWatcher);
     }
 
+    private void stopExpiredTimers() {
+        DataModel.getDataModel().resetOrDeleteExpiredTimers(R.string.label_hardware_button);
+        finish();
+    }
+
     @Override
     public boolean dispatchKeyEvent(@NonNull KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_UP) {
             switch (event.getKeyCode()) {
+                case KeyEvent.KEYCODE_BACK:
                 case KeyEvent.KEYCODE_VOLUME_UP:
                 case KeyEvent.KEYCODE_VOLUME_DOWN:
                 case KeyEvent.KEYCODE_VOLUME_MUTE:
                 case KeyEvent.KEYCODE_CAMERA:
                 case KeyEvent.KEYCODE_FOCUS:
-                    DataModel.getDataModel().resetOrDeleteExpiredTimers(
-                            R.string.label_hardware_button);
+                    stopExpiredTimers();
                     return true;
             }
         }

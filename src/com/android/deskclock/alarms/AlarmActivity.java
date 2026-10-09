@@ -50,6 +50,7 @@ import android.widget.ImageView;
 import android.widget.TextClock;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.view.animation.PathInterpolatorCompat;
@@ -194,6 +195,15 @@ public class AlarmActivity extends BaseActivity
 
         setContentView(R.layout.alarm_activity);
 
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (!mAlarmHandled) {
+                    dismiss();
+                }
+            }
+        });
+
         mAlertView = findViewById(R.id.alert);
         mAlertTitleView = mAlertView.findViewById(R.id.alert_title);
         mAlertInfoView = mAlertView.findViewById(R.id.alert_info);
@@ -286,6 +296,11 @@ public class AlarmActivity extends BaseActivity
 
         final int keyCode = keyEvent.getKeyCode();
         switch (keyCode) {
+            case KeyEvent.KEYCODE_BACK:
+                if (keyEvent.getAction() == KeyEvent.ACTION_UP && !mAlarmHandled) {
+                    dismiss();
+                }
+                return true;
             // Volume keys and camera keys dismiss the alarm.
             case KeyEvent.KEYCODE_VOLUME_UP:
             case KeyEvent.KEYCODE_VOLUME_DOWN:
@@ -309,11 +324,6 @@ public class AlarmActivity extends BaseActivity
                 }
         }
         return super.dispatchKeyEvent(keyEvent);
-    }
-
-    @Override
-    public void onBackPressed() {
-        // Don't allow back to dismiss.
     }
 
     @Override
